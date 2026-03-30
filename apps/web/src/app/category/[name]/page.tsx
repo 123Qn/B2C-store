@@ -9,9 +9,9 @@ export default function Page({
 }) {
   const { name } = params;
 
- const  filteredPosts = posts.filter(
-  (p) => p.active && p.category.toLowerCase() === name
-);
+  const filteredPosts = posts.filter(
+    (p) => p.active && p.category.toLowerCase() === name
+  );
   return (
     <AppLayout>
       <Main posts={filteredPosts} />
