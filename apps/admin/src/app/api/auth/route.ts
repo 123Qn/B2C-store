@@ -1,31 +1,29 @@
-import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { env } from "@repo/env/admin";
+import { cookies } from "next/headers";
 
-export async function POST(request: Request) {
-  const { password } = await request.json();
-  if (password !== env.PASSWORD) {
-    return NextResponse.json({ error: "Invalid password" }, { status: 401 });
+export async function POST(req: Request) {
+  const { password } = await req.json();
+
+  if (password !== "123") {
+    return NextResponse.json(
+      { message: "Invalid password" },
+      { status: 401 }
+    );
   }
-  const token = jwt.sign({ role: "admin" }, env.JWT_SECRET, { expiresIn: "8h" });
-  const userCookies = await cookies();
-  userCookies.set("auth_token", token, {
-    httpOnly: true,
-    sameSite: "lax",
+
+  const cookieStore = await cookies();
+
+  cookieStore.set("auth_token", "admin", {
     path: "/",
-    maxAge: 60 * 60 * 8,
+    httpOnly: true,
   });
-  return NextResponse.json({ ok: true });
+
+  return NextResponse.json({ message: "Login successful" });
 }
 
 export async function DELETE() {
-  const userCookies = await cookies();
-  userCookies.set("auth_token", "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
-  return NextResponse.json({ ok: true });
+  const cookieStore = await cookies();
+  cookieStore.delete("auth_token");
+
+  return NextResponse.json({ message: "Logged out" });
 }
